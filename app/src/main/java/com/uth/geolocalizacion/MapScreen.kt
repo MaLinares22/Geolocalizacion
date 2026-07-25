@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,6 +95,7 @@ fun MapScreen() {
     var currentLocation by remember { mutableStateOf<LatLng?>(null) }
     var showFunctionsPanel by rememberSaveable { mutableStateOf(true) }
     var showMapControlsPanel by rememberSaveable { mutableStateOf(true) }
+    var selectedMarkerId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val additionalMarkers = remember {
         mutableStateListOf(
@@ -116,7 +118,7 @@ fun MapScreen() {
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
         hasLocationPermission = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
 
         if (hasLocationPermission) {
             statusMessage = "Permisos concedidos. Obteniendo la ubicación actual..."
@@ -251,11 +253,13 @@ fun MapScreen() {
                             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
                         )
                     ) {
+                        val compactButtonPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+
                         Column(
                             modifier = Modifier
-                                .padding(14.dp)
+                                .padding(10.dp)
                                 .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -264,25 +268,32 @@ fun MapScreen() {
                             ) {
                                 Text(
                                     text = "Tipo de mapa y zoom",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                                 OutlinedButton(
-                                    onClick = { showMapControlsPanel = false }
+                                    onClick = { showMapControlsPanel = false },
+                                    contentPadding = compactButtonPadding
                                 ) {
-                                    Text("Ocultar")
+                                    Text("Ocultar", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 MapMode.entries.forEach { mapMode ->
                                     if (selectedMapMode == mapMode) {
-                                        Button(onClick = { selectedMapMode = mapMode }) {
-                                            Text(mapMode.label)
+                                        Button(
+                                            onClick = { selectedMapMode = mapMode },
+                                            contentPadding = compactButtonPadding
+                                        ) {
+                                            Text(mapMode.label, style = MaterialTheme.typography.labelSmall)
                                         }
                                     } else {
-                                        OutlinedButton(onClick = { selectedMapMode = mapMode }) {
-                                            Text(mapMode.label)
+                                        OutlinedButton(
+                                            onClick = { selectedMapMode = mapMode },
+                                            contentPadding = compactButtonPadding
+                                        ) {
+                                            Text(mapMode.label, style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                 }
@@ -295,23 +306,18 @@ fun MapScreen() {
                             } ?: "Esperando ubicación actual..."
 
                             Text(
-                                text = "Coordenadas",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
                                 text = coordinatesText,
-                                style = MaterialTheme.typography.bodyLarge,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
                             )
 
                             Text(
                                 text = "Marcadores guardados: ${additionalMarkers.size}",
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodySmall
                             )
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Button(
                                     onClick = {
                                         permissionLauncher.launch(
@@ -320,9 +326,10 @@ fun MapScreen() {
                                                 Manifest.permission.ACCESS_COARSE_LOCATION
                                             )
                                         )
-                                    }
+                                    },
+                                    contentPadding = compactButtonPadding
                                 ) {
-                                    Text("Solicitar permisos")
+                                    Text("Solicitar permisos", style = MaterialTheme.typography.labelSmall)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -340,40 +347,45 @@ fun MapScreen() {
                                             }
                                         )
                                     },
-                                    enabled = hasLocationPermission
+                                    enabled = hasLocationPermission,
+                                    contentPadding = compactButtonPadding
                                 ) {
-                                    Text("Actualizar ubicación")
+                                    Text("Actualizar ubicación", style = MaterialTheme.typography.labelSmall)
                                 }
-                                    OutlinedButton(
-                                        onClick = {
-                                            additionalMarkers.clear()
-                                            statusMessage = if (currentLocation != null) {
-                                                "Marcadores eliminados. Solo queda tu ubicación actual."
-                                            } else {
-                                                "Marcadores eliminados. Cuando obtengas tu ubicación, solo se mostrará ese marcador."
-                                            }
+                                OutlinedButton(
+                                    onClick = {
+                                        additionalMarkers.clear()
+                                        selectedMarkerId = null
+                                        statusMessage = if (currentLocation != null) {
+                                            "Marcadores eliminados. Solo queda tu ubicación actual."
+                                        } else {
+                                            "Marcadores eliminados. Cuando obtengas tu ubicación, solo se mostrará ese marcador."
                                         }
-                                    ) {
-                                        Text("Eliminar marcadores")
-                                    }
+                                    },
+                                    contentPadding = compactButtonPadding
+                                ) {
+                                    Text("Eliminar marcadores", style = MaterialTheme.typography.labelSmall)
+                                }
                             }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(
                                     onClick = {
                                         cameraZoom = (cameraZoom + 1f).coerceAtMost(20f)
                                         cameraTarget = currentLocation ?: cameraTarget
-                                    }
+                                    },
+                                    contentPadding = compactButtonPadding
                                 ) {
-                                    Text("Zoom +")
+                                    Text("Zoom +", style = MaterialTheme.typography.labelSmall)
                                 }
                                 OutlinedButton(
                                     onClick = {
                                         cameraZoom = (cameraZoom - 1f).coerceAtLeast(3f)
                                         cameraTarget = currentLocation ?: cameraTarget
-                                    }
+                                    },
+                                    contentPadding = compactButtonPadding
                                 ) {
-                                    Text("Zoom -")
+                                    Text("Zoom -", style = MaterialTheme.typography.labelSmall)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -384,9 +396,10 @@ fun MapScreen() {
                                         } else {
                                             "No hay ubicación actual; centrando en el punto base del proyecto."
                                         }
-                                    }
+                                    },
+                                    contentPadding = compactButtonPadding
                                 ) {
-                                    Text("Centrar")
+                                    Text("Centrar", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -397,6 +410,33 @@ fun MapScreen() {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Mostrar panel de mapa y zoom")
+                    }
+                }
+            }
+
+            val markerToDelete = additionalMarkers.firstOrNull { it.id == selectedMarkerId }
+            if (markerToDelete != null) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { selectedMarkerId = null },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text("Cerrar", style = MaterialTheme.typography.labelSmall)
+                    }
+                    Button(
+                        onClick = {
+                            additionalMarkers.removeAll { it.id == selectedMarkerId }
+                            selectedMarkerId = null
+                            statusMessage = "Marcador eliminado."
+                        },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text("Eliminar marcador", style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -426,12 +466,19 @@ fun MapScreen() {
                 snippet = formatCoordinates(latLng)
             )
             additionalMarkers.add(newMarker)
+            selectedMarkerId = null
             cameraTarget = latLng
             cameraZoom = 15f
             statusMessage = "Marcador agregado tocando el mapa."
         }
 
         map.setOnMarkerClickListener { marker ->
+            val tagId = marker.tag as? Long
+            if (tagId != null && tagId != 0L && tagId != -1L) {
+                selectedMarkerId = tagId
+            } else {
+                selectedMarkerId = null
+            }
             marker.showInfoWindow()
             true
         }
@@ -477,7 +524,11 @@ fun MapScreen() {
                     .title(entry.title)
                     .snippet(entry.snippet)
                     .icon(BitmapDescriptorFactory.defaultMarker(hue))
-            )
+            )?.tag = entry.id
+        }
+
+        if (additionalMarkers.none { it.id == selectedMarkerId }) {
+            selectedMarkerId = null
         }
     }
 
@@ -576,7 +627,6 @@ private fun requestCurrentLocation(
 private fun formatCoordinates(latLng: LatLng): String {
     return String.format(Locale.getDefault(), "Lat: %.6f | Lng: %.6f", latLng.latitude, latLng.longitude)
 }
-
 
 
 
